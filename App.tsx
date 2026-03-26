@@ -336,6 +336,7 @@ function App() {
 
   const handleJoystickDown = (e: React.PointerEvent) => {
       setIsDraggingJoystick(true);
+      saveHistory(); // Save before dragging
       (e.target as Element).setPointerCapture(e.pointerId);
       updateJoystickAngle(e.clientX, e.clientY);
   };
@@ -348,7 +349,6 @@ function App() {
 
   const handleJoystickUp = (e: React.PointerEvent) => {
       setIsDraggingJoystick(false);
-      saveHistory(); // Save on release
       (e.target as Element).releasePointerCapture(e.pointerId);
   };
 
@@ -779,12 +779,12 @@ function App() {
                                      )}
                                 </div>
 
-                                <div><div className="flex justify-between text-[10px] text-gray-500 mb-1"><span className="flex items-center gap-1"><Eye size={10}/> Độ mờ</span><span>{(wrapOpacity * 100).toFixed(0)}%</span></div><input type="range" min="0" max="1" step="0.05" value={wrapOpacity} onChange={(e) => setWrapOpacity(parseFloat(e.target.value))} onPointerUp={saveHistory} className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-brand-500"/></div>
+                                <div><div className="flex justify-between text-[10px] text-gray-500 mb-1"><span className="flex items-center gap-1"><Eye size={10}/> Độ mờ</span><span>{(wrapOpacity * 100).toFixed(0)}%</span></div><input type="range" min="0" max="1" step="0.05" value={wrapOpacity} onChange={(e) => setWrapOpacity(parseFloat(e.target.value))} onPointerDown={saveHistory} className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-brand-500"/></div>
                                 
                                 {!wrapRepeat && (
                                     <>
-                                        <div><div className="flex justify-between text-[10px] text-gray-500 mb-1"><span className="flex items-center gap-1"><Move size={10}/> Tinh chỉnh Ngang (X)</span><span>{wrapOffset.x}</span></div><input type="range" min="-0.5" max="0.5" step="0.01" value={wrapOffset.x} onChange={(e) => setWrapOffset(p => ({...p, y: p.y, x: parseFloat(e.target.value)}))} onPointerUp={saveHistory} className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500"/></div>
-                                        <div><div className="flex justify-between text-[10px] text-gray-500 mb-1"><span className="flex items-center gap-1"><Move size={10} className="rotate-90"/> Tinh chỉnh Dọc (Y)</span><span>{wrapOffset.y}</span></div><input type="range" min="-0.5" max="0.5" step="0.01" value={wrapOffset.y} onChange={(e) => setWrapOffset(p => ({...p, x: p.x, y: parseFloat(e.target.value)}))} onPointerUp={saveHistory} className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500"/></div>
+                                        <div><div className="flex justify-between text-[10px] text-gray-500 mb-1"><span className="flex items-center gap-1"><Move size={10}/> Tinh chỉnh Ngang (X)</span><span>{wrapOffset.x}</span></div><input type="range" min="-0.5" max="0.5" step="0.01" value={wrapOffset.x} onChange={(e) => setWrapOffset(p => ({...p, y: p.y, x: parseFloat(e.target.value)}))} onPointerDown={saveHistory} className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500"/></div>
+                                        <div><div className="flex justify-between text-[10px] text-gray-500 mb-1"><span className="flex items-center gap-1"><Move size={10} className="rotate-90"/> Tinh chỉnh Dọc (Y)</span><span>{wrapOffset.y}</span></div><input type="range" min="-0.5" max="0.5" step="0.01" value={wrapOffset.y} onChange={(e) => setWrapOffset(p => ({...p, x: p.x, y: parseFloat(e.target.value)}))} onPointerDown={saveHistory} className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500"/></div>
                                         {/* FLIP BUTTON */}
                                         <div className="flex items-center justify-between bg-gray-800 p-2 rounded border border-gray-700 mt-2">
                                             <span className="text-[10px] text-gray-400 font-bold flex items-center gap-1"><FlipHorizontal size={10}/> Lật ngang (Sửa lỗi chữ ngược)</span>
@@ -795,14 +795,14 @@ function App() {
                                     </>
                                 )}
                                 
-                                <div><div className="flex justify-between text-[10px] text-gray-500 mb-1"><span className="flex items-center gap-1"><RotateCw size={10}/> Xoay</span><span>{wrapRotation}°</span></div><input type="range" min="0" max="360" step="1" value={wrapRotation} onChange={(e) => setWrapRotation(parseFloat(e.target.value))} onPointerUp={saveHistory} className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-green-500"/></div>
+                                <div><div className="flex justify-between text-[10px] text-gray-500 mb-1"><span className="flex items-center gap-1"><RotateCw size={10}/> Xoay</span><span>{wrapRotation}°</span></div><input type="range" min="0" max="360" step="1" value={wrapRotation} onChange={(e) => setWrapRotation(parseFloat(e.target.value))} onPointerDown={saveHistory} className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-green-500"/></div>
                                 
                                 <div>
                                     <div className="flex justify-between text-[10px] text-gray-500 mb-1">
                                         <span className="flex items-center gap-1">{wrapRepeat ? <Grid size={10}/> : <Scissors size={10}/>} {wrapRepeat ? 'Mật độ (Scale)' : 'Kích thước (Scale)'}</span>
                                         <span>{wrapScale.toFixed(1)}x</span>
                                     </div>
-                                    <input type="range" min="0.1" max="5" step="0.1" value={wrapScale} onChange={(e) => setWrapScale(parseFloat(e.target.value))} onPointerUp={saveHistory} className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-brand-500"/>
+                                    <input type="range" min="0.1" max="5" step="0.1" value={wrapScale} onChange={(e) => setWrapScale(parseFloat(e.target.value))} onPointerDown={saveHistory} className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-brand-500"/>
                                 </div>
                             </div>
                         </div>
